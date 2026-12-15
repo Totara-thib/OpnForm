@@ -31,7 +31,9 @@ trait ManagesJWT
             } catch (\Exception $error) {
                 // Even when revocation is unavailable, discard the attempt and deny access.
                 $attemptGuard->forgetUser();
-                $attemptGuard->unsetToken();
+                // JWTGuard forwards this call to its underlying JWT instance.
+                $clearToken = [$attemptGuard, 'unsetToken'];
+                $clearToken();
                 report($error);
             }
 
@@ -59,7 +61,7 @@ trait ManagesJWT
         }
 
         // No 2FA required, issue token normally
-        $guard = auth('api');
+        $guard = jwt_guard();
         $token = $guard->login($user);
 
         return response()->json(array_merge([

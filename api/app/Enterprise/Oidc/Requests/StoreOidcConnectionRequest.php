@@ -33,10 +33,10 @@ class StoreOidcConnectionRequest extends FormRequest
                 'string',
                 'max:255',
                 new ValidOidcDomain(),
-                Rule::unique('identity_connections', 'domain')->where(function ($query) use ($workspaceId) {
+                Rule::unique('identity_connections', 'domain')->where(function ($query) use ($workspaceId): \Illuminate\Database\Query\Builder {
                     // Domain must be unique per workspace (or globally if workspace_id is null)
                     if ($workspaceId) {
-                        return $query->where(function ($q) use ($workspaceId) {
+                        return $query->where(function ($q) use ($workspaceId): void {
                             $q->where('workspace_id', $workspaceId)
                                 ->orWhereNull('workspace_id');
                         });
