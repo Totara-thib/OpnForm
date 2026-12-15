@@ -33,11 +33,11 @@ it('consumes a valid state even if the provider exchange fails', function (): vo
     $state = $this->context->storeContext(['provider' => 'google', 'intent' => 'auth', 'user_id' => Auth::id()]);
     $this->userData->shouldReceive('extractFromRedirect')->once()->andThrow(new RuntimeException('Provider unavailable'));
     $flow = app(OAuthFlowOrchestrator::class);
-    expect(fn () => $flow->processCallback('google', ['state' => $state, 'code' => 'test-code']))->toThrow(RuntimeException::class);
+    expect(fn (): \Illuminate\Http\JsonResponse => $flow->processCallback('google', ['state' => $state, 'code' => 'test-code']))->toThrow(RuntimeException::class);
     expect($flow->processCallback('google', ['state' => $state])->status())->toBe(419);
 });
 
-it('keeps the existing Stripe integration callback and consumes its state once', function () {
+it('keeps the existing Stripe integration callback and consumes its state once', function (): void {
     $owner = $this->actingAsUser();
     $state = $this->context->storeContext([
         'provider' => 'stripe', 'intent' => 'integration', 'user_id' => $owner->id, 'autoClose' => true,

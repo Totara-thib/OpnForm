@@ -5,12 +5,12 @@ use App\Models\OAuthProvider;
 use App\Service\OAuth\OAuthContextService;
 use App\Service\OAuth\OAuthUserDataService;
 
-beforeEach(function () {
+beforeEach(function (): void {
     $this->userData = $this->mock(OAuthUserDataService::class);
     $this->state = app(OAuthContextService::class)->storeContext(['provider' => 'google', 'intent' => 'auth']);
 });
 
-it('consumes an unsuccessful Google callback without exchanging a code', function (array $params, string $reason) {
+it('consumes an unsuccessful Google callback without exchanging a code', function (array $params, string $reason): void {
     $this->userData->shouldNotReceive('extractFromRedirect');
 
     $this->postJson('/oauth/google/callback', ['state' => $this->state, ...$params])
@@ -29,7 +29,7 @@ it('consumes an unsuccessful Google callback without exchanging a code', functio
     'numeric code' => [['code' => 123], 'oauth_incomplete'],
 ]);
 
-it('checks Google state before interpreting the callback', function () {
+it('checks Google state before interpreting the callback', function (): void {
     $this->userData->shouldNotReceive('extractFromRedirect');
     $this->postJson('/oauth/google/callback', ['error' => 'access_denied'])->assertStatus(419);
     $this->postJson('/oauth/google/callback', ['state' => [$this->state]])->assertStatus(419);
@@ -38,7 +38,7 @@ it('checks Google state before interpreting the callback', function () {
         ->assertStatus(419);
 });
 
-it('signs in with a fresh Google state after a refusal and rejects replay', function () {
+it('signs in with a fresh Google state after a refusal and rejects replay', function (): void {
     $user = $this->createUser();
     $provider = OAuthProvider::factory()->create(['user_id' => $user->id, 'email' => $user->email]);
     $this->userData->shouldReceive('extractFromRedirect')->once()->with(OAuthProviderService::Google)
